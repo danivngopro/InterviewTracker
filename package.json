@@ -1,0 +1,22 @@
+{
+  "name": "interview-tracker",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @interview-tracker/api & npm run dev --workspace @interview-tracker/web",
+    "build": "npm run build --workspaces",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces",
+    "prisma:generate": "npm run prisma:generate --workspace @interview-tracker/api"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.12",
+    "playwright": "^1.60.0",
+    "typescript": "^5.4.5"
+  }
+}

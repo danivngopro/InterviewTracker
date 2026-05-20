@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String             @id @default(cuid())
+  email        String             @unique
+  passwordHash String
+  processes    InterviewProcess[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+}
+
+model InterviewProcess {
+  id            String           @id @default(cuid())
+  userId        String
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName   String
+  positionName  String
+  level         String
+  description   String           @default("")
+  workMode      String
+  hybridDays    Int?
+  salaryMin     Int?
+  salaryMax     Int?
+  salaryNotes   String           @default("")
+  overallStatus String           @default("active")
+  stages        InterviewStage[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+model InterviewStage {
+  id             String           @id @default(cuid())
+  processId      String
+  process        InterviewProcess @relation(fields: [processId], references: [id], onDelete: Cascade)
+  name           String
+  order          Int
+  status         String           @default("pending")
+  description    String           @default("")
+  scheduledAt    DateTime?
+  feedbackNotes  String           @default("")
+  lessonsLearned String           @default("")
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([processId, order])
+}
