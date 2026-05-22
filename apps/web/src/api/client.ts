@@ -1,4 +1,4 @@
-import type { CreateProcessInput, InterviewProcess, InterviewStage, User } from "../types/domain";
+import type { CreateProcessInput, InterviewProcess, InterviewStage, User, UserSettings } from "../types/domain";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
@@ -56,9 +56,12 @@ export const apiClient = {
   createProcess: (input: CreateProcessInput) => request<InterviewProcess>("/processes", { method: "POST", body: JSON.stringify(input) }),
   updateProcess: (id: string, input: Partial<CreateProcessInput>) =>
     request<InterviewProcess>(`/processes/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  deleteProcess: (id: string) => request<void>(`/processes/${id}`, { method: "DELETE" }),
   createStage: (processId: string, input: Partial<InterviewStage>) =>
     request<InterviewStage>(`/processes/${processId}/stages`, { method: "POST", body: JSON.stringify(input) }),
   updateStage: (stageId: string, input: Partial<InterviewStage>) =>
     request<InterviewStage>(`/stages/${stageId}`, { method: "PATCH", body: JSON.stringify(input) }),
-  deleteStage: (stageId: string) => request<void>(`/stages/${stageId}`, { method: "DELETE" })
+  deleteStage: (stageId: string) => request<void>(`/stages/${stageId}`, { method: "DELETE" }),
+  getSettings: () => request<UserSettings>("/settings"),
+  updateSettings: (input: Partial<UserSettings>) => request<UserSettings>("/settings", { method: "PATCH", body: JSON.stringify(input) })
 };

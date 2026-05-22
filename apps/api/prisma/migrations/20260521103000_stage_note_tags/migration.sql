@@ -1,0 +1,1 @@
+ALTER TABLE "InterviewStage" ADD COLUMN "noteTags" TEXT[] DEFAULT ARRAY[]::TEXT[];

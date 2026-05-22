@@ -13,6 +13,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
+    "prisma:deploy:local": "cross-env DATABASE_URL=postgresql://interview:interview@localhost:5432/interview_tracker?schema=public prisma migrate deploy",
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {

@@ -11,6 +11,7 @@ model User {
   id           String             @id @default(cuid())
   email        String             @unique
   passwordHash String
+  settings     Json?
   processes    InterviewProcess[]
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
@@ -48,6 +49,7 @@ model InterviewStage {
   scheduledAt    DateTime?
   feedbackNotes  String           @default("")
   lessonsLearned String           @default("")
+  noteTags       String[]         @default([])
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 

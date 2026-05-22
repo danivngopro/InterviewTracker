@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { useAuth } from "../auth/useAuth";
 import { ApiError } from "../api/client";
+import { BrandMark } from "../components/BrandMark";
 
 const authSchema = z.object({
   email: z.string().email("Enter a valid email address."),
@@ -51,7 +52,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
     <main className="auth-screen">
       <form className="auth-card" onSubmit={handleSubmit}>
         <div className="auth-heading">
-          <div className="brand-mark">IT</div>
+          <BrandMark />
           <h1>{title}</h1>
           <p>Track every company, stage, result, and lesson in one focused workspace.</p>
         </div>

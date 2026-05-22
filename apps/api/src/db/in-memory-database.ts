@@ -4,9 +4,10 @@ import type {
   CreateUserInput,
   Database,
   UpdateProcessInput,
+  UpdateUserSettingsInput,
   UpdateStageInput
 } from "./database.js";
-import type { InterviewProcess, InterviewStage, User } from "../processes/types.js";
+import { defaultUserSettings, type InterviewProcess, type InterviewStage, type User, type UserSettings } from "../processes/types.js";
 
 export class InMemoryDatabase implements Database {
   private users = new Map<string, User>();
@@ -20,6 +21,7 @@ export class InMemoryDatabase implements Database {
       id: this.nextId("user"),
       email: input.email,
       passwordHash: input.passwordHash,
+      settings: defaultUserSettings,
       createdAt: now,
       updatedAt: now
     };
@@ -33,6 +35,19 @@ export class InMemoryDatabase implements Database {
 
   async findUserById(id: string): Promise<User | null> {
     return this.users.get(id) ?? null;
+  }
+
+  async getUserSettings(userId: string): Promise<UserSettings | null> {
+    const user = this.users.get(userId);
+    return user ? user.settings : null;
+  }
+
+  async updateUserSettings(userId: string, input: UpdateUserSettingsInput): Promise<UserSettings | null> {
+    const user = this.users.get(userId);
+    if (!user) return null;
+    const settings = { ...user.settings, ...input };
+    this.users.set(userId, { ...user, settings, updatedAt: timestamp() });
+    return settings;
   }
 
   async listProcesses(userId: string): Promise<InterviewProcess[]> {
@@ -108,6 +123,7 @@ export class InMemoryDatabase implements Database {
       scheduledAt: input.scheduledAt ?? null,
       feedbackNotes: input.feedbackNotes,
       lessonsLearned: input.lessonsLearned,
+      noteTags: input.noteTags ?? [],
       createdAt: now,
       updatedAt: now
     };

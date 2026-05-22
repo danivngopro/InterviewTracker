@@ -1,9 +1,12 @@
-import { BarChart3, BriefcaseBusiness, Building2, CalendarDays, LogOut, Settings } from "lucide-react";
+import { BarChart3, BriefcaseBusiness, Building2, CalendarDays, ClipboardList, LogOut, Settings } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
+import { useAppSettings } from "../settings/useAppSettings";
+import { BrandMark } from "./BrandMark";
 
 export function AppShell() {
   const { user, logout } = useAuth();
+  const { settings } = useAppSettings();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -12,12 +15,12 @@ export function AppShell() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell theme-${settings.theme} density-${settings.density}`}>
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-mark">IT</div>
+          <BrandMark />
           <div>
-            <strong>InterviewTracker</strong>
+            <strong>StageFlow</strong>
             <span>{user?.email}</span>
           </div>
         </div>
@@ -33,6 +36,9 @@ export function AppShell() {
           </NavLink>
           <NavLink to="/app/insights">
             <BarChart3 size={18} /> Insights
+          </NavLink>
+          <NavLink to="/app/prep">
+            <ClipboardList size={18} /> Prep
           </NavLink>
           <NavLink to="/app/settings">
             <Settings size={18} /> Settings

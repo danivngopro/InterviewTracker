@@ -5,9 +5,10 @@ import type {
   CreateUserInput,
   Database,
   UpdateProcessInput,
+  UpdateUserSettingsInput,
   UpdateStageInput
 } from "./database.js";
-import type { InterviewProcess, InterviewStage, User } from "../processes/types.js";
+import { defaultUserSettings, type InterviewProcess, type InterviewStage, type User, type UserSettings } from "../processes/types.js";
 
 export class PrismaDatabase implements Database {
   private prisma = new PrismaClient();
@@ -25,6 +26,23 @@ export class PrismaDatabase implements Database {
   async findUserById(id: string): Promise<User | null> {
     const user = await this.prisma.user.findUnique({ where: { id } });
     return user ? mapUser(user) : null;
+  }
+
+  async getUserSettings(userId: string): Promise<UserSettings | null> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { settings: true } });
+    if (!user) return null;
+    return normalizeSettings(user.settings);
+  }
+
+  async updateUserSettings(userId: string, input: UpdateUserSettingsInput): Promise<UserSettings | null> {
+    const existing = await this.getUserSettings(userId);
+    if (!existing) return null;
+    const settings = { ...existing, ...input };
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { settings }
+    });
+    return settings;
   }
 
   async listProcesses(userId: string): Promise<InterviewProcess[]> {
@@ -153,8 +171,20 @@ function mapUser(user: any): User {
     id: user.id,
     email: user.email,
     passwordHash: user.passwordHash,
+    settings: normalizeSettings(user.settings),
     createdAt: user.createdAt.toISOString(),
     updatedAt: user.updatedAt.toISOString()
+  };
+}
+
+function normalizeSettings(settings: unknown): UserSettings {
+  if (!settings || typeof settings !== "object") return defaultUserSettings;
+  const value = settings as Partial<UserSettings>;
+  return {
+    theme: value.theme === "dark" ? "dark" : defaultUserSettings.theme,
+    density: value.density === "compact" ? "compact" : defaultUserSettings.density,
+    currency: value.currency === "USD" || value.currency === "EUR" || value.currency === "GBP" ? value.currency : defaultUserSettings.currency,
+    calendarWindow: value.calendarWindow === 30 || value.calendarWindow === 90 ? value.calendarWindow : defaultUserSettings.calendarWindow
   };
 }
 
@@ -189,6 +219,7 @@ function mapStage(stage: any): InterviewStage {
     scheduledAt: stage.scheduledAt ? stage.scheduledAt.toISOString() : null,
     feedbackNotes: stage.feedbackNotes,
     lessonsLearned: stage.lessonsLearned,
+    noteTags: stage.noteTags ?? [],
     createdAt: stage.createdAt.toISOString(),
     updatedAt: stage.updatedAt.toISOString()
   };

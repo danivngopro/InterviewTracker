@@ -7,7 +7,17 @@
     "apps/web"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace @interview-tracker/api & npm run dev --workspace @interview-tracker/web",
+    "dev": "npm run dev --workspace @interview-tracker/api",
+    "dev:frontend": "npm run dev --workspace @interview-tracker/web",
+    "predev:db": "node scripts/check-docker.cjs",
+    "dev:db": "docker compose up -d postgres",
+    "predev:infra": "node scripts/check-docker.cjs",
+    "dev:infra": "docker compose -f docker-compose.local.yml up -d postgres nginx-local",
+    "predev:infra:stop": "node scripts/check-docker.cjs",
+    "dev:infra:stop": "docker compose -f docker-compose.local.yml stop postgres nginx-local",
+    "predev:migrate": "node scripts/check-postgres.cjs",
+    "dev:migrate": "npm run prisma:deploy:local --workspace @interview-tracker/api",
+    "dev:all": "npm run dev --workspace @interview-tracker/api & npm run dev --workspace @interview-tracker/web",
     "build": "npm run build --workspaces",
     "lint": "npm run lint --workspaces",
     "typecheck": "npm run typecheck --workspaces",
@@ -16,6 +26,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.12.12",
+    "cross-env": "^10.1.0",
     "playwright": "^1.60.0",
     "typescript": "^5.4.5"
   }

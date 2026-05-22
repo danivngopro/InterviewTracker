@@ -1,4 +1,4 @@
-import type { InterviewProcess, InterviewStage, User } from "../processes/types.js";
+import type { InterviewProcess, InterviewStage, User, UserSettings } from "../processes/types.js";
 
 export interface CreateUserInput {
   email: string;
@@ -29,14 +29,19 @@ export interface CreateStageInput {
   scheduledAt?: string | null;
   feedbackNotes: string;
   lessonsLearned: string;
+  noteTags?: string[];
 }
 
 export type UpdateStageInput = Partial<Omit<CreateStageInput, "processId">>;
+
+export type UpdateUserSettingsInput = Partial<UserSettings>;
 
 export interface Database {
   createUser(input: CreateUserInput): Promise<User>;
   findUserByEmail(email: string): Promise<User | null>;
   findUserById(id: string): Promise<User | null>;
+  getUserSettings(userId: string): Promise<UserSettings | null>;
+  updateUserSettings(userId: string, input: UpdateUserSettingsInput): Promise<UserSettings | null>;
   listProcesses(userId: string): Promise<InterviewProcess[]>;
   createProcess(input: CreateProcessInput): Promise<InterviewProcess>;
   findProcessById(userId: string, processId: string): Promise<InterviewProcess | null>;

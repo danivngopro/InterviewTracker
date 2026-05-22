@@ -10,6 +10,7 @@ import { createAuthRouter } from "./auth/routes.js";
 import { requireAuth } from "./auth/auth.js";
 import { createProcessesRouter } from "./processes/routes.js";
 import { createStagesRouter } from "./stages/routes.js";
+import { createSettingsRouter } from "./settings/routes.js";
 
 export interface AppOptions {
   database?: Database;
@@ -19,12 +20,16 @@ export interface AppOptions {
 export function createApp(options: AppOptions = {}) {
   const database = options.database ?? new InMemoryDatabase();
   const jwtSecret = options.jwtSecret ?? process.env.JWT_SECRET ?? "development-secret-change-me";
+  const corsOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
   const app = express();
 
   app.use(helmet());
   app.use(
     cors({
-      origin: process.env.CORS_ORIGIN ?? "http://localhost:5173",
+      origin: corsOrigins,
       credentials: true
     })
   );
@@ -38,6 +43,7 @@ export function createApp(options: AppOptions = {}) {
   app.use("/api/auth", createAuthRouter(database, jwtSecret));
   app.use("/api/processes", requireAuth(database, jwtSecret), createProcessesRouter(database));
   app.use("/api/stages", requireAuth(database, jwtSecret), createStagesRouter(database));
+  app.use("/api/settings", requireAuth(database, jwtSecret), createSettingsRouter(database));
   app.use(notFound);
   app.use(errorHandler);
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { processLevels, processStatuses, stageStatuses, workModes } from "./types.js";
+import { currencies, dashboardDensities, processLevels, processStatuses, stageStatuses, themes, workModes } from "./types.js";
 
 const emptyToUndefined = (value: unknown) => (value === "" ? undefined : value);
 
@@ -50,11 +50,19 @@ export const createStageSchema = z.object({
   description: z.string().trim().max(4000).optional().default(""),
   scheduledAt: z.string().datetime().nullable().optional(),
   feedbackNotes: z.string().trim().max(4000).optional().default(""),
-  lessonsLearned: z.string().trim().max(4000).optional().default("")
+  lessonsLearned: z.string().trim().max(4000).optional().default(""),
+  noteTags: z.array(z.string().trim().min(1).max(40)).max(12).optional().default([])
 });
 
 export const updateStageSchema = createStageSchema.partial();
 
 export const reorderStagesSchema = z.object({
   stageIds: z.array(z.string().min(1)).min(1)
+});
+
+export const updateSettingsSchema = z.object({
+  theme: z.enum(themes).optional(),
+  density: z.enum(dashboardDensities).optional(),
+  currency: z.enum(currencies).optional(),
+  calendarWindow: z.union([z.literal(30), z.literal(60), z.literal(90)]).optional()
 });

@@ -48,6 +48,37 @@ describe("InterviewTracker API", () => {
     expect(response.body.error.code).toBe("UNAUTHENTICATED");
   });
 
+  it("loads, validates, and updates account settings", async () => {
+    await agent
+      .post("/api/auth/register")
+      .send({ email: "dev@example.com", password: "Password123!" })
+      .expect(201);
+
+    await agent.get("/api/settings").expect(200).expect(({ body }) => {
+      expect(body.data).toMatchObject({
+        theme: "light",
+        density: "comfortable",
+        currency: "ILS",
+        calendarWindow: 60
+      });
+    });
+
+    await agent
+      .patch("/api/settings")
+      .send({ theme: "dark", density: "compact", currency: "USD", calendarWindow: 30 })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.data).toMatchObject({
+          theme: "dark",
+          density: "compact",
+          currency: "USD",
+          calendarWindow: 30
+        });
+      });
+
+    await agent.patch("/api/settings").send({ theme: "system", calendarWindow: 14 }).expect(400);
+  });
+
   it("supports register, login, process creation, stage updates, and deletion", async () => {
     await agent
       .post("/api/auth/register")
@@ -92,7 +123,8 @@ describe("InterviewTracker API", () => {
       .send({
         status: "passed",
         feedbackNotes: "Strong system design discussion",
-        lessonsLearned: "Prepare a shorter explanation for cache invalidation."
+        lessonsLearned: "Prepare a shorter explanation for cache invalidation.",
+        noteTags: ["System design", "Communication"]
       })
       .expect(200);
 
@@ -100,7 +132,8 @@ describe("InterviewTracker API", () => {
     expect(loaded.body.data.stages[0]).toMatchObject({
       name: "Technical Interview",
       status: "passed",
-      lessonsLearned: "Prepare a shorter explanation for cache invalidation."
+      lessonsLearned: "Prepare a shorter explanation for cache invalidation.",
+      noteTags: ["System design", "Communication"]
     });
 
     await agent.delete(`/api/processes/${processId}`).expect(204);
